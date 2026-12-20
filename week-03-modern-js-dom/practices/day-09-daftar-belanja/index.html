@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 09 — Daftar Belanja Interaktif</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 720px;
+        margin: 24px auto;
+        padding: 0 16px;
+        line-height: 1.5;
+      }
+      form {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      input {
+        padding: 8px 10px;
+        border: 1px solid #d0d7de;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      #input-nama {
+        flex: 1;
+        min-width: 180px;
+      }
+      #input-jumlah {
+        width: 80px;
+      }
+      button {
+        padding: 8px 12px;
+        border: 1px solid #1f883d;
+        background: #1f883d;
+        color: #fff;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      #pesan {
+        min-height: 24px;
+        color: #cf222e;
+        font-weight: 600;
+        margin: 8px 0;
+      }
+      #filter {
+        display: flex;
+        gap: 8px;
+        margin: 8px 0 12px;
+      }
+      #filter button {
+        background: #fff;
+        color: #24292f;
+        border-color: #d0d7de;
+      }
+      #filter button.aktif {
+        background: #0969da;
+        border-color: #0969da;
+        color: #fff;
+      }
+      #daftar-belanja {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid #d0d7de;
+        border-radius: 8px;
+      }
+      .item label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        cursor: pointer;
+      }
+      .item.selesai .nama-item {
+        text-decoration: line-through;
+        color: #8c959f;
+      }
+      .jumlah-item {
+        color: #57606a;
+      }
+      .tombol-hapus {
+        background: #fff;
+        color: #cf222e;
+        border-color: #cf222e;
+      }
+      #ringkasan {
+        padding: 10px 12px;
+        background: #f6f8fa;
+        border-radius: 8px;
+      }
+      #hasil-tes {
+        margin-top: 24px;
+        padding: 12px;
+        background: #1f2328;
+        color: #e6edf3;
+        border-radius: 8px;
+        white-space: pre-wrap;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Daftar Belanja</h1>
+
+    <!-- onsubmit="return false" hanya pengaman halaman saat latihan.
+         Di kode JS kamu TETAP wajib memanggil event.preventDefault(). -->
+    <form id="form-item" onsubmit="return false">
+      <input id="input-nama" type="text" placeholder="Nama barang, cth: Gula 1kg" />
+      <input id="input-jumlah" type="number" min="1" value="1" />
+      <button type="submit">Tambah</button>
+    </form>
+
+    <p id="pesan"></p>
+
+    <div id="filter">
+      <button type="button" data-filter="semua" class="aktif">Semua</button>
+      <button type="button" data-filter="belum">Belum Dibeli</button>
+      <button type="button" data-filter="sudah">Sudah Dibeli</button>
+    </div>
+
+    <ul id="daftar-belanja"></ul>
+    <p id="ringkasan"></p>
+
+    <h2>Hasil Tes</h2>
+    <pre id="hasil-tes">Memuat tes...</pre>
+
+    <script src="practice.js"></script>
+  </body>
+</html>

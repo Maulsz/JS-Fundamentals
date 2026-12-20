@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Explorer</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <h1>Product Explorer</h1>
+        <p class="subtitle">Katalog produk + keranjang belanja · data dari DummyJSON</p>
+      </div>
+      <div class="keranjang-badge">
+        Item keranjang: <strong id="jumlah-keranjang">0</strong>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel katalog-panel" aria-labelledby="judul-katalog">
+        <div class="toolbar">
+          <h2 id="judul-katalog">Katalog Produk</h2>
+          <div class="kontrol-katalog">
+            <label class="sr-only" for="input-cari">Cari produk</label>
+            <input id="input-cari" type="search" placeholder="Cari nama produk..." />
+            <label class="sr-only" for="select-kategori">Filter kategori</label>
+            <select id="select-kategori">
+              <option value="">Semua Kategori</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="status-muat" class="status" role="status">Memuat produk...</div>
+
+        <div id="pesan-error" class="status error" role="alert" hidden>
+          <span id="pesan-error-teks">Gagal memuat produk.</span>
+          <button type="button" id="tombol-muat-ulang">Coba Lagi</button>
+        </div>
+
+        <p id="pesan-kosong" class="status" hidden>Tidak ada produk yang cocok.</p>
+
+        <div id="katalog" class="katalog" aria-live="polite"></div>
+      </section>
+
+      <aside class="panel keranjang-panel" aria-labelledby="judul-keranjang">
+        <h2 id="judul-keranjang">Keranjang</h2>
+
+        <p id="keranjang-kosong" class="status">Keranjang masih kosong.</p>
+        <ul id="keranjang" class="daftar-keranjang"></ul>
+
+        <div class="ringkasan-keranjang">
+          <div class="baris-ringkasan">
+            <span>Subtotal</span>
+            <span id="subtotal">Rp0</span>
+          </div>
+          <div class="baris-ringkasan">
+            <span>Diskon</span>
+            <span id="diskon">Rp0</span>
+          </div>
+          <div class="baris-ringkasan total">
+            <span>Total</span>
+            <strong id="total">Rp0</strong>
+          </div>
+          <p class="info-diskon">Diskon 10% untuk subtotal minimal Rp500.000.</p>
+        </div>
+
+        <button type="button" id="tombol-kosongkan" class="tombol-kosongkan" disabled>
+          Kosongkan Keranjang
+        </button>
+      </aside>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

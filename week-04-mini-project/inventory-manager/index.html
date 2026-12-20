@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory Manager</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Inventory Manager</h1>
+      <p id="ringkasan">Memuat ringkasan...</p>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <h2 id="judul-form">Tambah Barang</h2>
+
+        <form id="form-barang" novalidate>
+          <label>
+            Nama barang
+            <input id="input-nama" type="text" placeholder="cth: Webcam HD" />
+          </label>
+          <label>
+            Harga (Rp)
+            <input id="input-harga" type="number" placeholder="cth: 275000" />
+          </label>
+          <label>
+            Stok
+            <input id="input-stok" type="number" placeholder="cth: 3" />
+          </label>
+
+          <div class="aksi-form">
+            <button type="submit" id="tombol-submit">Tambah Barang</button>
+            <button type="button" id="tombol-batal" hidden>Batal Edit</button>
+          </div>
+        </form>
+
+        <p id="pesan" role="alert"></p>
+      </section>
+
+      <section class="panel">
+        <div class="toolbar">
+          <h2>Daftar Barang</h2>
+          <input id="input-cari" type="search" placeholder="Cari nama barang..." />
+        </div>
+
+        <p id="pesan-kosong" hidden>Belum ada barang. Tambahkan barang pertama lewat form.</p>
+        <ul id="daftar-barang"></ul>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

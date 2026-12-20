@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 08 — Form Produk</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 760px;
+        margin: 24px auto;
+        padding: 0 16px;
+        line-height: 1.5;
+      }
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: flex-end;
+        padding: 12px;
+        border: 1px solid #d0d7de;
+        border-radius: 8px;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+        font-size: 14px;
+      }
+      input {
+        padding: 6px 8px;
+        border: 1px solid #d0d7de;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      button {
+        padding: 7px 12px;
+        border: 1px solid #1f883d;
+        background: #1f883d;
+        color: #fff;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      #pesan {
+        min-height: 24px;
+        color: #cf222e;
+        font-weight: 600;
+      }
+      #daftar-produk {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .item-produk {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 10px 12px;
+        border: 1px solid #d0d7de;
+        border-radius: 8px;
+      }
+      .item-produk .nama {
+        flex: 1;
+        font-weight: 600;
+      }
+      .item-produk .stok {
+        color: #57606a;
+      }
+      .item-produk .tombol-hapus {
+        background: #fff;
+        color: #cf222e;
+        border-color: #cf222e;
+      }
+      #hasil-tes {
+        margin-top: 24px;
+        padding: 12px;
+        background: #1f2328;
+        color: #e6edf3;
+        border-radius: 8px;
+        white-space: pre-wrap;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Tambah Produk</h1>
+    <!-- onsubmit="return false" hanya pengaman halaman saat latihan.
+         Di kode JS kamu TETAP wajib memanggil event.preventDefault(). -->
+    <form id="form-produk" onsubmit="return false">
+      <label>
+        Nama produk
+        <input id="input-nama" type="text" placeholder="cth: Webcam HD" />
+      </label>
+      <label>
+        Harga
+        <input id="input-harga" type="number" placeholder="cth: 275000" />
+      </label>
+      <label>
+        Stok
+        <input id="input-stok" type="number" placeholder="cth: 3" />
+      </label>
+      <button type="submit">Tambah Produk</button>
+    </form>
+
+    <p id="pesan"></p>
+    <ul id="daftar-produk"></ul>
+
+    <h2>Hasil Tes</h2>
+    <pre id="hasil-tes">Memuat tes...</pre>
+
+    <script src="practice.js"></script>
+  </body>
+</html>
