@@ -220,3 +220,162 @@ node week-01-javascript-core/day-02-practice.js
 - Apa bedanya variabel yang dideklarasikan di luar function dan di dalam `if`?
 - Pada contoh `langkahKedua`, kenapa `'3 - di dalam function'` tidak tercetak paling awal?
 - Kalau sebuah function memanggil function lain, function mana yang selesai lebih dulu?
+
+## 10. Tanya Jawab dari Kode Latihan
+
+Catatan pertanyaan setelah `day-02-practice.js` lulus semua tes (Wajib 13/13, Bonus 3/3).
+
+### 10.1 Kenapa `console.log` di dalam function tidak menghasilkan `undefined` di file ini?
+
+Di Day 1 kita belajar: function yang isinya cuma `console.log(...)` **tanpa `return`** menghasilkan
+`undefined` saat dipanggil. Di Day 02 hasilnya beda karena function yang di-`console.log` di sini
+**punya `return` bernilai**.
+
+Contoh dari Potongan A:
+
+```js
+function hitungTotal(harga) {
+  let total = harga * 2;
+  console.log(total);
+  return total;
+}
+```
+
+Yang perlu dipisahkan ada tiga hal:
+
+| Hal | Nilainya pada `hitungTotal(15000)` |
+|---|---|
+| teks yang dicetak `console.log(total)` di dalam function | `30000` |
+| nilai `return` dari `hitungTotal` | `30000` |
+| nilai `return` dari pemanggilan `console.log(...)` itu sendiri | `undefined` |
+
+Penjelasannya:
+
+1. **`console.log(...)` selalu mengembalikan `undefined`**, tapi nilai kembalian itu cuma
+   kelihatan kalau kamu menulis `console.log(console.log('x'))`. Kalau ditulis sebagai pernyataan
+   biasa (`console.log(total);`), nilai `undefined`-nya dibuang — yang terlihat hanya teks yang
+   dicetak.
+2. **`hitungTotal` punya `return total`**, jadi nilai function-nya `30000`, bukan `undefined`.
+   Di Potongan A, `hitungTotal(15000);` dipanggil tanpa disimpan atau di-`console.log`, jadi
+   `30000` dari `return` tidak ikut tercetak. Yang tercetak hanya `30000` dari `console.log`
+   di dalam function.
+3. **Di Tugas 2, `console.log(pesan())`**: `pesan()` dijalankan dulu → `console.log('B')`
+   mencetak `B`, lalu `return 'C'` membuat `pesan()` bernilai `'C'`. Nilai `'C'` itulah yang
+   masuk ke `console.log` luar → mencetak `C`. Tidak ada `undefined` karena `pesan()` punya
+   `return`.
+
+Jadi `undefined` baru muncul di pemanggil kalau function **tidak punya `return` bernilai**
+(seperti `tambahTanpaReturn` di Day 1) atau `return;` tanpa nilai. `console.log` di dalam
+function tidak mengubah nilai `return` function.
+
+### 10.2 Di Tugas 5, apakah harus dibuat seperti itu? Bisa langsung `return`? Bisa pakai variabel lain dulu?
+
+Kode Tugas 5:
+
+```js
+function rincianPembayaran(harga, jumlah) {
+  let total = harga * jumlah;
+  const diskon = hitungDiskon(total);
+
+  return {
+    total: total,
+    diskon: diskon,
+    bayar: total - diskon,
+  };
+}
+```
+
+Tidak harus persis seperti itu. Yang **wajib**:
+
+- mengembalikan **object** dengan properti `total`, `diskon`, `bayar`;
+- **urutan properti** sama: `total`, lalu `diskon`, lalu `bayar` — tes membandingkan dengan
+  `JSON.stringify`, yang peka terhadap urutan kunci;
+- diskon dihitung lewat `hitungDiskon(total)`.
+
+**a. Bisa langsung `return` object tanpa variabel perantara?**
+
+Bisa:
+
+```js
+function rincianPembayaran(harga, jumlah) {
+  const total = harga * jumlah;
+  return {
+    total: total,
+    diskon: hitungDiskon(total),
+    bayar: total - hitungDiskon(total),
+  };
+}
+```
+
+Tapi `hitungDiskon(total)` jadi dipanggil **dua kali** untuk nilai yang sama. Hasilnya tetap
+benar, tapi boros dan ada dua tempat yang harus diubah kalau rumusnya berubah. Menyimpan
+`const diskon = hitungDiskon(total)` dulu seperti kode kamu lebih rapi.
+
+**b. Bisa hitung di variabel bernama lain dulu, baru dimasukkan ke object?**
+
+Bisa, dan sering justru lebih jelas:
+
+```js
+function rincianPembayaran(harga, jumlah) {
+  const totalBelanja = harga * jumlah;
+  const potongan = hitungDiskon(totalBelanja);
+  const bayar = totalBelanja - potongan;
+
+  return {
+    total: totalBelanja,
+    diskon: potongan,
+    bayar: bayar,
+  };
+}
+```
+
+Nama variabel lokal (`totalBelanja`, `potongan`, `bayar`) **bebas** — yang menentukan hasil
+tes adalah **nama properti** di object (`total`, `diskon`, `bayar`) beserta urutannya.
+Variabel lokal hanya wadah sementara sebelum disusun menjadi object.
+
+**c. Catatan kecil untuk kode kamu:**
+
+- `let total` di Tugas 4 dan Tugas 5 tidak pernah diubah → lebih tepat `const total`.
+- `total: total` dan `diskon: diskon` nanti bisa disingkat jadi `total,` dan `diskon,`
+  (property shorthand, dibahas di materi object).
+- Di `hitungTotalBayar`, `return total - hitungDiskon(total);` sudah benar. Kalau ingin seragam
+  dengan Tugas 5, boleh tampung dulu `const diskon = hitungDiskon(total);` lalu
+  `return total - diskon;`.
+
+### 10.3 Rangkuman Logic & Konsep Penting Day 02
+
+**Konsep inti**
+
+1. **Scope = wilayah hidup variabel.**
+   - **Global**: dideklarasikan di luar semua function/blok → bisa diakses di mana saja dalam file.
+   - **Function scope**: variabel di dalam function → mati setelah function selesai dipanggil.
+   - **Block scope**: `let`/`const` di dalam `{ ... }` (`if`, `for`) → mati setelah `}`.
+2. **Shadowing**: variabel di scope dalam dengan nama sama **menutupi** variabel luar. Keduanya
+   variabel berbeda; mengubah yang dalam tidak mengubah yang luar.
+3. **Alur eksekusi**: kode jalan dari atas ke bawah. Deklarasi `function` hanya **mendaftarkan**
+   function; isinya baru jalan saat dipanggil (`nama()`). Saat function memanggil function lain,
+   yang dipanggil selesai dulu sampai `return`, baru pemanggil melanjutkan baris berikutnya.
+4. **Parameter = salinan nilai** (untuk angka/string): mengubah parameter di dalam function tidak
+   mengubah variabel asli di luar.
+5. **`return` menghasilkan nilai; `console.log` hanya mencetak.** Nilai `console.log` sendiri
+   `undefined`, tapi itu tidak mengubah nilai `return` function yang memuatnya.
+
+**Logic tiap tugas**
+
+| Tugas | Inti logic |
+|---|---|
+| 1A | `total` di dalam `hitungTotal` (30000) menutupi `total` global (0). Function mencetak 30000 dan me-`return` 30000 (tidak tercetak karena pemanggilnya tidak mencetak). Setelah itu `console.log(total)` global → 0; `pajak` global → 0.1. |
+| 1B | `let stok = 10` di dalam `if` menutupi `stok = 5` di luar. `stok = stok - 3` → 7 dicetak dari dalam blok; setelah `}`, `console.log(stok)` memakai yang luar → 5. |
+| 2 | `A` dan `E` dicetak di luar. `proses()` → `console.log(pesan())`: `pesan()` dulu (cetak `B`, return `'C'`) → `console.log` luar cetak `C` → lanjut `D`. Urutan: A, E, B, C, D. |
+| 3 | Bug: `let poin` di dalam `if` adalah variabel **baru** yang menutupi `poin` luar; setelah blok selesai, `poin` luar tetap 0. Perbaikan: jangan deklarasi ulang — isi `poin` luar (`poin = ...`) atau langsung `return` di dalam `if` lalu `return 0` di luar. |
+| 4 | `hitungDiskon` = 10% kalau total ≥ 50000, selain itu 0. `hitungTotalBayar` menghitung total lalu `total - hitungDiskon(total)` — memanggil function yang sudah ada, tidak menulis ulang rumus 10%. |
+| 5 | Menyusun tiga nilai (`total`, `diskon` dari `hitungDiskon(total)`, `bayar = total - diskon`) menjadi object dengan urutan properti `total`, `diskon`, `bayar`. |
+
+**Kesalahan umum yang sudah terbukti di latihan ini**
+
+- Mendeklarasikan `let` dengan nama sama di blok dalam → shadowing tanpa sadar (Tugas 3).
+- Mengira `let`/`const` di dalam `if` membocorkan nilainya ke luar blok.
+- Mengira `console.log(pesan())` mencetak `undefined` padahal `pesan()` punya `return`.
+- Menyamakan urutan penulisan function dengan urutan eksekusi — yang menentukan adalah urutan
+  **pemanggilan**.
+- Lupa `return` di salah satu cabang → hasil `undefined`.
