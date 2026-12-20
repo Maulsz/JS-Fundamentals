@@ -220,3 +220,189 @@ tambahan potongan 5% **setelah** diskon reguler (kalau ada). Kerjakan kalau tuga
 
 Kalau ada yang belum bisa dijawab tanpa membuka materi, baca ulang bagian terkait atau tanya
 mentor dengan kalimat: "Gw belum paham bagian ...".
+
+## 10. Tanya Jawab dari Kode Latihan
+
+Catatan pertanyaan yang muncul setelah `day-01-practice.js` lulus semua tes (Wajib 7/7, Bonus 4/4).
+
+### 10.1 Kenapa diskon perlu ditampung di variabel dulu?
+
+Kode Tugas 1:
+
+```js
+function hitungHargaAkhir(harga, jumlah) {
+  const total = harga * jumlah;
+  if (total >= 50000) {
+    const diskon = total * 0.1;
+    return total - diskon;
+  }
+  return total;
+}
+```
+
+Jawaban singkat: **tidak wajib** — `return total - total * 0.1;` hasilnya sama persis. Tapi
+menampungnya di variabel punya beberapa keuntungan:
+
+1. **Lebih gampang dibaca.** Nama `diskon` menjelaskan arti angka `total * 0.1`; baris
+   `return total - diskon;` langsung terbaca "bayar total dikurangi diskon".
+2. **Rumus diskon cuma ditulis sekali.** Kalau persentase diskon berubah, cukup ubah satu baris.
+3. **Nilainya bisa dipakai lagi.** Misalnya untuk struk (`{ total, diskon, bayar: total - diskon }`)
+   atau untuk `console.log(diskon)` saat debug.
+4. **Mengingatkan bahwa diskon ≠ harga akhir.** Bug pertama kamu dulu justru karena
+   `return total * 0.1` mengembalikan nilai diskon, bukan harga yang harus dibayar.
+
+Catatan penting (block scope, dibahas lebih detail di Day 2): `const diskon` yang dideklarasikan
+di dalam blok `if` **hanya hidup di dalam blok itu**. Di luar `if`, variabel `diskon` tidak ada.
+Inilah salah satu alasan di Tugas Bonus kita butuh variabel penampung yang dideklarasikan di luar
+blok `if`.
+
+### 10.2 Di bonus, kenapa perlu `let hargaAkhir = total;`?
+
+Kode Tugas 3:
+
+```js
+function hitungHargaAkhirMember(harga, jumlah, isMember) {
+  const total = harga * jumlah;
+  let hargaAkhir = total;
+
+  if (total >= 50000) {
+    const diskon = total * 0.1;
+    hargaAkhir = total - diskon;
+  }
+
+  if (isMember) {
+    hargaAkhir = hargaAkhir - hargaAkhir * 0.05;
+  }
+
+  return hargaAkhir;
+}
+```
+
+Bedanya dengan Tugas 1 & 2:
+
+- Tugas 1 & 2 hanya punya **satu keputusan**, jadi cukup `return` di tiap cabang.
+- Bonus punya **dua tahap berurutan yang bisa dua-duanya kena**:
+  1. diskon reguler 10% kalau `total >= 50000`,
+  2. potongan member 5% dari harga **setelah** diskon reguler.
+
+Kalau di `if (total >= 50000)` kamu langsung `return`, function berhenti di situ dan tahap member
+tidak pernah dihitung. Contoh: `hitungHargaAkhirMember(25000, 2, true)` harusnya `42750`, bukan
+`45000`.
+
+Jadi harga yang masih bisa berubah perlu disimpan di variabel `let` di luar blok `if`:
+
+- `let hargaAkhir = total;` → **nilai awal / default**: kalau tidak ada diskon, harga akhir = total.
+  Dengan ini tidak perlu `else` di tahap mana pun; kalau syarat tidak terpenuhi, nilainya tetap.
+- `hargaAkhir = total - diskon;` → tahap 1 memperbarui nilai **kalau** total ≥ 50000.
+- `hargaAkhir = hargaAkhir - hargaAkhir * 0.05;` → tahap 2 memperbarui nilai lagi **kalau** member.
+- `return hargaAkhir;` dipakai di akhir setelah semua tahap selesai.
+
+Kenapa `let` dan bukan `const`? Karena nilainya memang diubah di dalam `if`. Kenapa `total` tetap
+`const`? Karena total awal tidak pernah berubah — kita menjaga "harga awal" dan "harga yang sedang
+diproses" tetap terpisah, jadi kodenya gampang dilacak.
+
+### 10.3 Cara lain menyelesaikan tugas ini
+
+Semua versi di bawah menghasilkan nilai yang sama. Pilih sesuai kebutuhan.
+
+**Tugas 1 — `hitungHargaAkhir`**
+
+a. Tanpa `else`, pakai early return:
+
+```js
+function hitungHargaAkhir(harga, jumlah) {
+  const total = harga * jumlah;
+  if (total >= 50000) {
+    return total - total * 0.1;
+  }
+  return total;
+}
+```
+
+b. Ternary (kondisi ? nilai benar : nilai salah):
+
+```js
+function hitungHargaAkhir(harga, jumlah) {
+  const total = harga * jumlah;
+  return total >= 50000 ? total * 0.9 : total;
+}
+```
+
+c. Variabel tarif/pengali:
+
+```js
+function hitungHargaAkhir(harga, jumlah) {
+  const total = harga * jumlah;
+  const tarif = total >= 50000 ? 0.9 : 1;
+  return total * tarif;
+}
+```
+
+> Catatan uang & desimal: `total * 0.9` artinya membayar 90% dari total (diskon 10%). Di
+> JavaScript, perkalian desimal kadang menghasilkan angka sedikit meleset (contoh
+> `0.1 * 3` → `0.30000000000000004`). Untuk aplikasi kasir sungguhan, hasil akhir biasanya
+> dibulatkan dengan `Math.round()` ke rupiah terdekat.
+
+**Tugas 3 — `hitungHargaAkhirMember`**
+
+a. Panggil ulang `hitungHargaAkhir` (paling disarankan untuk kode rapi):
+
+```js
+function hitungHargaAkhirMember(harga, jumlah, isMember) {
+  const hargaReguler = hitungHargaAkhir(harga, jumlah);
+  if (!isMember) {
+    return hargaReguler;
+  }
+  return hargaReguler - hargaReguler * 0.05;
+}
+```
+
+Aturan diskon reguler hanya ditulis sekali. Kalau suatu saat diskon reguler berubah, function
+bonus ikut benar otomatis.
+
+b. Variasi early return dengan ternary:
+
+```js
+function hitungHargaAkhirMember(harga, jumlah, isMember) {
+  const hargaReguler = hitungHargaAkhir(harga, jumlah);
+  return isMember ? hargaReguler * 0.95 : hargaReguler;
+}
+```
+
+c. Pengali bertingkat (diskon ditumpuk dengan perkalian):
+
+```js
+function hitungHargaAkhirMember(harga, jumlah, isMember) {
+  const total = harga * jumlah;
+  let pengali = 1;
+  if (total >= 50000) pengali = pengali * 0.9;
+  if (isMember) pengali = pengali * 0.95;
+  return total * pengali;
+}
+```
+
+Hati-hati: 10% lalu 5% **bukan** 15%. `0.9 × 0.95 = 0.855`, jadi diskon efektifnya 14,5%.
+Contoh: total 50000 → member kena 42750, bukan 42500.
+
+d. Menghitung tiap diskon terpisah (berguna kalau mau menampilkan rincian struk):
+
+```js
+function hitungHargaAkhirMember(harga, jumlah, isMember) {
+  const total = harga * jumlah;
+  const diskonReguler = total >= 50000 ? total * 0.1 : 0;
+  const setelahReguler = total - diskonReguler;
+  const diskonMember = isMember ? setelahReguler * 0.05 : 0;
+  return setelahReguler - diskonMember;
+}
+```
+
+### 10.4 Ringkasan cara memilih
+
+| Situasi | Pilihan yang enak dibaca |
+|---|---|
+| Satu keputusan (Tugas 1 & 2) | `return` langsung di cabang `if`, atau ternary |
+| Beberapa tahap yang bisa bertumpuk (bonus) | `let` penampung di luar `if`, atau panggil function lain |
+| Aturan yang sama dipakai di beberapa function | Panggil function yang sudah ada (`hitungHargaAkhir`) |
+| Butuh nilai antara (total, diskon, subtotal) | Simpan di variabel bernama atau kembalikan object rincian |
+
+Yang paling penting: hasilnya benar dan aturannya tidak ditulis dobel di banyak tempat.
