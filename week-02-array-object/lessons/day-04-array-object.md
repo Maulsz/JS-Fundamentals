@@ -248,3 +248,305 @@ kategori yang belum pernah muncul di `hasil`?
 - Bagaimana cara membaca `rak` dari produk ke-3 dalam satu ekspresi?
 - Kenapa `totalNilaiStok` harus mulai dari `0`, bukan variabel tanpa nilai?
 - Apa bedanya `produk.kunci` dan `produk[kunci]`?
+
+## 12. Tanya Jawab dari Kode Latihan
+
+Catatan setelah `day-04-practice.js` lulus semua tes (Wajib 14/14, Bonus 2/2).
+
+### 12.1 Kenapa pakai `for...of`, dan kenapa `return false` harus di luar loop?
+
+Kode Tugas 2:
+
+```js
+function tambahStok(daftar, id, jumlah) {
+  for (const produk of daftar) {
+    if (produk.id === id) {
+      produk.stok += jumlah;
+      return true;
+    }
+  }
+
+  return false;
+}
+```
+
+- **`for...of`** dipakai karena kita perlu **berhenti mencari** begitu produk ditemukan.
+  `for...of` adalah loop biasa, jadi `return true` di dalamnya langsung keluar dari function
+  `tambahStok`.
+- **`return false` harus di luar loop** karena artinya: "semua produk sudah dicek, tidak ada yang
+  cocok". Kalau `return false` ditaruh di dalam loop (misalnya tepat setelah `if`), produk
+  pertama yang id-nya tidak cocok akan langsung menghentikan function dan mengembalikan `false`,
+  padahal produk yang dicari mungkin ada di urutan berikutnya.
+
+Jejak mencari id `2`:
+
+1. Produk pertama (id 1) → `1 === 2` false → lanjut.
+2. Produk kedua (id 2) → `2 === 2` true → tambah stok → `return true` → function selesai.
+3. Kalau id `99` tidak ada, loop selesai tanpa `return true`, lalu `return false` dijalankan.
+
+### 12.2 Versi `forEach` untuk Tugas 3 — dan kenapa `return` di dalamnya tidak keluar dari function
+
+Komentar di Tugas 3 meminta versi `forEach`. Versi yang benar untuk pembelajaran (bukan
+menggantikan versimu yang sudah lulus):
+
+```js
+function ubahHargaForEach(daftar, id, hargaBaru) {
+  let produkKetemu = null;
+
+  daftar.forEach((produk) => {
+    if (produk.id === id) {
+      produk.harga = hargaBaru;
+      produkKetemu = produk;
+    }
+  });
+
+  return produkKetemu;
+}
+```
+
+Kenapa harus ada variabel `produkKetemu` di luar?
+
+- `forEach` menjalankan callback untuk **setiap** elemen. `return` di dalam callback hanya
+  mengakhiri callback untuk elemen itu — **bukan** mengembalikan nilai dari `ubahHargaForEach`.
+- `forEach` juga tidak bisa `break`, jadi loop tetap berjalan sampai semua elemen selesai.
+- Karena itu hasil pencarian harus disimpan ke variabel di luar callback, lalu di-`return`
+  setelah `forEach` selesai.
+
+Contoh yang menunjukkan jebakan ini:
+
+```js
+function cariDenganForEach(daftar, id) {
+  daftar.forEach((produk) => {
+    if (produk.id === id) {
+      return produk; // hanya keluar dari callback, bukan dari cariDenganForEach
+    }
+  });
+
+  return null; // selalu sampai ke sini
+}
+```
+
+Bandingkan dengan `for...of` yang bisa langsung `return produk` dan menghentikan seluruh
+function. Untuk **mencari lalu berhenti**, `for...of` lebih tepat. Nanti di Day 5 ada method
+`find` yang memang dibuat khusus untuk kasus ini.
+
+`forEach` tetap cocok kalau kamu hanya ingin melakukan sesuatu ke semua elemen tanpa perlu
+berhenti, seperti di Tugas 4:
+
+```js
+function totalNilaiStokForEach(daftar) {
+  let totalNilai = 0;
+
+  daftar.forEach((produk) => {
+    totalNilai += produk.harga * produk.stok;
+  });
+
+  return totalNilai;
+}
+```
+
+### 12.3 Bagaimana kategori bisa cocok otomatis? (bonus)
+
+Kode Tugas 6:
+
+```js
+function ringkasStokKategori(daftar) {
+  const hasil = {};
+
+  for (const produk of daftar) {
+    const namaKategori = produk.kategori.nama;
+
+    if (hasil[namaKategori] === undefined) {
+      hasil[namaKategori] = 0;
+    }
+
+    hasil[namaKategori] = hasil[namaKategori] + produk.stok;
+  }
+
+  return hasil;
+}
+```
+
+Kuncinya adalah **bracket notation dengan key dinamis**:
+
+- `hasil.namaKategori` mencari key yang namanya benar-benar `"namaKategori"`.
+- `hasil[namaKategori]` memakai **isi variabel** `namaKategori` sebagai nama key.
+
+Jadi kalau `namaKategori` berisi `"Aksesoris"`, `hasil[namaKategori]` sama dengan
+`hasil["Aksesoris"]`. Kalau berisi `"Display"`, otomatis menjadi `hasil["Display"]`. Itulah
+sebabnya kamu tidak perlu menulis pengecekan satu per satu untuk tiap kategori — object-nya
+sendiri yang "mencocokkan" berdasarkan nama key.
+
+Jejak eksekusi `ringkasStokKategori(daftarProduk)`:
+
+| Produk | Kategori | Stok | `hasil[kategori]` sebelum | Sesudah |
+|---|---|---|---|---|
+| Mouse Wireless | Aksesoris | 12 | `undefined` → diisi `0` | `{ Aksesoris: 12 }` |
+| Keyboard Mekanik | Aksesoris | 5 | `12` | `{ Aksesoris: 17 }` |
+| Monitor 24 Inch | Display | 0 | `undefined` → diisi `0` | `{ Aksesoris: 17, Display: 0 }` |
+| Laptop Stand | Aksesoris | 8 | `17` | `{ Aksesoris: 25, Display: 0 }` |
+| Webcam HD | Aksesoris | 3 | `25` | `{ Aksesoris: 28, Display: 0 }` |
+
+Urutan key mengikuti kemunculan pertama: `Aksesoris` muncul lebih dulu, lalu `Display`.
+`Display` tetap masuk walaupun stoknya `0` karena key-nya dibuat saat kategori itu pertama kali
+ditemukan.
+
+### 12.4 Kenapa `undefined`, `""`, dan `0` berbeda? (jebakan bonus)
+
+Tiga nilai ini mirip di mata pemula, tapi berbeda:
+
+| Nilai | Artinya |
+|---|---|
+| `undefined` | key belum pernah dibuat / belum pernah diisi |
+| `""` | string kosong (tipe string) |
+| `0` | angka nol (tipe number) |
+
+Saat kategori pertama kali ditemukan, `hasil[namaKategori]` bernilai `undefined`, **bukan**
+`""`. Kalau dicek dengan `=== ""`, hasilnya `false`, blok `if` tidak jalan, lalu
+`undefined + stok` menghasilkan `NaN`. Karena `NaN` juga falsy, nilainya tidak pernah
+diperbaiki dan hasil akhirnya `NaN`. Di tes, `JSON.stringify(NaN)` berubah menjadi `"null"` —
+itulah kenapa hasil awalnya tampil `{ Aksesoris: null, Display: null }`.
+
+Jadi pengecekan yang benar adalah "belum pernah dibuat", yaitu dibandingkan dengan `undefined`.
+Setelah key diisi `0`, pengecekan berikutnya menjadi `false` sehingga stok bisa ditumpuk.
+
+Catatan: `const hasil = {}` boleh dipakai walaupun isinya bertambah. `const` hanya mencegah
+variabel `hasil` di-assign ulang ke object lain; isi object tetap bisa diubah.
+
+## 13. Alur & Logic Setiap Tugas Day 04
+
+### 13.1 `infoSingkat(produk)` — Tugas 1
+
+```js
+function infoSingkat(produk) {
+  return `${produk.nama} | ${produk.kategori.nama} | Rak ${produk.kategori.rak}`;
+}
+```
+
+- **Alur:** terima satu object produk → ambil `nama` di level atas → masuk ke object
+  `kategori` untuk mengambil `nama` dan `rak` → susun menjadi satu string dengan template
+  literal → `return`.
+- **Kenapa:** data bertingkat harus diakses sesuai levelnya. `produk.nama` untuk nama produk,
+  sedangkan `produk.kategori.nama` untuk nama kategori. Template literal `${...}` memasukkan
+  nilai ke dalam string tanpa perlu menulis `+` berulang.
+
+### 13.2 `tambahStok(daftar, id, jumlah)` — Tugas 2
+
+```js
+function tambahStok(daftar, id, jumlah) {
+  for (const produk of daftar) {
+    if (produk.id === id) {
+      produk.stok += jumlah;
+      return true;
+    }
+  }
+
+  return false;
+}
+```
+
+- **Alur:** loop semua produk → kalau `produk.id` sama dengan `id` yang dicari, tambahkan
+  `jumlah` ke `produk.stok` → `return true` (berhenti mencari) → kalau loop habis tanpa
+  kecocokan, `return false`.
+- **Kenapa:** object di dalam array disimpan sebagai referensi. Mengubah `produk.stok` langsung
+  mengubah object asli di array, tanpa perlu menulis `daftar[i].stok = ...`. `return true` di
+  dalam loop menghentikan pencarian lebih awal; `return false` di luar loop berarti "sudah
+  dicek semua". `const` pada parameter array tidak menghalangi perubahan isi.
+
+### 13.3 `ubahHarga(daftar, id, hargaBaru)` — Tugas 3
+
+```js
+function ubahHarga(daftar, id, hargaBaru) {
+  for (const produk of daftar) {
+    if (produk.id === id) {
+      produk.harga = hargaBaru;
+      return produk;
+    }
+  }
+
+  return null;
+}
+```
+
+- **Alur:** loop semua produk → kalau id cocok, **ganti** `produk.harga` dengan `hargaBaru` →
+  `return produk` → kalau tidak ada yang cocok, `return null`.
+- **Kenapa:** `=` dipakai untuk mengganti nilai; `+=` akan menambah harga lama dengan harga baru
+  (bug yang sempat muncul). `return produk` mengembalikan object yang sudah diubah supaya
+  pemanggil bisa memakainya. `return null` harus setelah loop selesai, bukan di dalam loop,
+  supaya semua produk sempat dicek.
+
+### 13.4 `totalNilaiStok(daftar)` — Tugas 4
+
+```js
+function totalNilaiStok(daftar) {
+  let totalNilai = 0;
+
+  for (const produk of daftar) {
+    totalNilai += produk.harga * produk.stok;
+  }
+
+  return totalNilai;
+}
+```
+
+- **Alur:** siapkan akumulator `0` → loop semua produk → tambahkan `harga * stok` tiap produk
+  ke akumulator → `return` totalnya.
+- **Kenapa:** akumulator harus dimulai dari `0` agar array kosong menghasilkan `0` dan agar
+  tidak terjadi `undefined + angka` = `NaN`. `let` dipakai karena nilainya berubah terus;
+  `const` tidak bisa di-assign ulang. `+=` menyimpan hasil penjumlahan kembali ke akumulator.
+
+### 13.5 `tambahProduk(daftar, produkBaru)` — Tugas 5
+
+```js
+function tambahProduk(daftar, produkBaru) {
+  daftar.push(produkBaru);
+  return daftar.length;
+}
+```
+
+- **Alur:** `push` menambahkan `produkBaru` ke akhir array → `return daftar.length` (panjang
+  array setelah ditambah).
+- **Kenapa:** `push` mengubah array asli karena array disimpan sebagai referensi, jadi pemanggil
+  ikut melihat produk baru. `push` sebenarnya mengembalikan panjang array baru, tapi menulisnya
+  dalam dua baris membuat maksudnya lebih jelas.
+
+### 13.6 `ringkasStokKategori(daftar)` — Bonus
+
+```js
+function ringkasStokKategori(daftar) {
+  const hasil = {};
+
+  for (const produk of daftar) {
+    const namaKategori = produk.kategori.nama;
+
+    if (hasil[namaKategori] === undefined) {
+      hasil[namaKategori] = 0;
+    }
+
+    hasil[namaKategori] = hasil[namaKategori] + produk.stok;
+  }
+
+  return hasil;
+}
+```
+
+- **Alur:** siapkan object kosong → loop semua produk → ambil nama kategori → kalau key
+  kategori itu belum ada, isi `0` → tambahkan stok produk ke key tersebut → setelah loop,
+  `return` object hasilnya.
+- **Kenapa:** object berfungsi sebagai "lemari berlabel". Nama kategori dari data dipakai
+  sebagai key lewat bracket notation, sehingga pengelompokan terjadi otomatis tanpa `if` per
+  kategori. Nilai awal `0` mencegah `undefined + stok` = `NaN`. Karena key dibuat saat kategori
+  pertama muncul, urutan key otomatis mengikuti kemunculan pertama.
+
+### 13.7 Kesalahan umum yang sudah terbukti di latihan ini
+
+- `return` di dalam loop → function berhenti di elemen pertama, produk yang dicari di belakang
+  tidak pernah dicek.
+- `return false` / `return null` di dalam loop → hasil "tidak ditemukan" muncul terlalu cepat.
+- `produk.harga += hargaBaru` → menambah, bukan mengganti.
+- Akumulator tanpa nilai awal → `undefined + angka` = `NaN`.
+- Key dinamis ditulis dengan dot notation (`hasil.namaKategori`) → mencari key literal, bukan
+  isi variabel.
+- Mengecek key baru dengan `=== ""` atau `if (hasil[nama])` → tidak sesuai; key baru adalah
+  `undefined`, dan `0`/`NaN` bersifat falsy.
+- `return` di dalam callback `forEach` → hanya keluar dari callback, bukan dari function luar.
