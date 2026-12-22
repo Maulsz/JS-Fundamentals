@@ -433,6 +433,16 @@ Alurnya enam langkah:
    >= 50000` (10%). Urutan ini penting — kalau dibalik, total 120000 akan masuk ke cabang
    `>= 50000` (10%) dan cabang 15% tidak pernah tercapai. `else if` memastikan hanya satu
    persentase dasar yang dipilih.
+
+   Contoh konkret `hitungTotalBayar(30000, 4, false)` (total = 120000):
+
+   | Urutan pengecekan | Cabang yang dipakai | Diskon | Hasil |
+   |---|---|---|---|
+   | `>= 100000` dulu (benar) | 15% | 18000 | **102000** |
+   | `>= 50000` dulu (salah) | 10% | 12000 | **108000** |
+
+   Jadi kalau urutannya dibalik, function tetap mengembalikan angka (tidak error), tapi angkanya
+   salah: 108000 padahal seharusnya 102000.
 4. **Tambahkan 5 kalau member**, SETELAH persentase dasar ditentukan. Kalau ditaruh sebelum
    langkah 3, nilainya akan tertimpa oleh persentase dasar. `presentaseDiskon += 5;` artinya
    "tambahkan 5 lalu simpan kembali ke variabel" (sama dengan `presentaseDiskon =

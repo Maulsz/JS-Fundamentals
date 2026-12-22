@@ -406,3 +406,31 @@ function hitungHargaAkhirMember(harga, jumlah, isMember) {
 | Butuh nilai antara (total, diskon, subtotal) | Simpan di variabel bernama atau kembalikan object rincian |
 
 Yang paling penting: hasilnya benar dan aturannya tidak ditulis dobel di banyak tempat.
+
+### 10.5 Jawaban tes pemahaman: `hitungHargaAkhirMember(10000, 4, true)`
+
+Hasilnya **38000**. Jejak eksekusinya:
+
+| Langkah | Nilai |
+|---|---|
+| `total = 10000 * 4` | `40000` |
+| `hargaAkhir = total` (nilai awal) | `40000` |
+| `total >= 50000`? | tidak → `hargaAkhir` tetap `40000` |
+| `isMember`? | ya → `40000 - (40000 * 0.05)` = `38000` |
+| `return hargaAkhir` | `38000` |
+
+**Kenapa perlu `let hargaAkhir = total;`?** Bayangkan `hargaAkhir` seperti angka yang ditulis di
+struk dan bisa dicoret lalu diganti beberapa kali:
+
+1. Awalnya ditulis `40000` (harga sebelum diskon) → ini nilai default kalau tidak ada diskon.
+2. Kalau dapat diskon reguler, angkanya dicoret dan diganti harga setelah diskon.
+3. Kalau member, angkanya dicoret lagi dan diganti setelah potongan member.
+4. Angka terakhir itulah yang di-`return`.
+
+Variabelnya harus dibuat **di luar** blok `if` supaya nilainya tetap hidup dari tahap pertama
+sampai tahap terakhir. Kalau langsung `return` di dalam `if` pertama, function berhenti dan tahap
+member tidak pernah dihitung. Karena nilainya berubah beberapa kali, pakai `let`; sedangkan
+`total` tidak pernah berubah, jadi tetap `const`.
+
+**Catatan istilah:** "member dapat tambahan 5%" artinya **potongan** 5% dari harga, bukan harga
+ditambah 5%. Jadi harganya dikurangi 5% (sama dengan dikali `0.95`), bukan ditambah.
