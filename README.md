@@ -172,10 +172,10 @@ Centang hanya setelah latihan lulus, bisa menjelaskan ulang, dan menjawab pertan
 
 ### Week 02 — Array & Object
 
-- [ ] Day 4 — Array, object, akses & ubah data
-- [ ] Day 5 — `map`, `filter`, `find`
-- [ ] Day 6 — `some`, `every`, destructuring, spread/rest, `Set`
-- [ ] Week 02 review selesai ([review.md](week-02-array-object/review.md))
+- [x] Day 4 — Array, object, akses & ubah data
+- [x] Day 5 — `map`, `filter`, `find`
+- [x] Day 6 — `some`, `every`, destructuring, spread/rest, `Set`
+- [x] Week 02 review selesai ([review.md](week-02-array-object/review.md))
 
 ### Week 03 — Modern JavaScript & DOM
 
