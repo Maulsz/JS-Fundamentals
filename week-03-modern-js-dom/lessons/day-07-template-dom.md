@@ -243,3 +243,226 @@ kedua sisi) lalu render hasilnya. Jangan ubah array aslinya.
 - Kapan pakai `textContent`, kapan `innerHTML`?
 - Kalau `querySelector('#daftar-produk')` mengembalikan `null`, apa penyebab paling mungkin?
 - Bagaimana cara JavaScript tahu produk mana yang harus diberi class `habis`?
+
+## 11. Catatan Belajar, Alur Logic & Tanya Jawab — Day 7
+
+File latihan: `week-03-modern-js-dom/practices/day-07-render-produk/practice.js`.
+Hasil tes: **Wajib 12/12 lulus, Bonus 5/5 lulus**. Tes pemahaman ada di
+[../review.md](../review.md) bagian 6.
+
+### 11.1 `buatKartuProduk(produk)` — template literal & masalah `childNodes`
+
+```js
+function buatKartuProduk(produk) {
+  return `<li class="kartu" data-id="${produk.id}">
+      <strong>${produk.nama}</strong>
+        <span>Rp${produk.harga}</span>
+      <em>Stok: ${produk.stok}</em>
+    </li>`;
+}
+```
+
+- **Alur:** satu object produk dimasukkan ke template literal -> `id`, `nama`, `harga`, `stok`
+  disisipkan lewat `${...}` -> hasilnya satu string HTML berbentuk
+  `<li class="kartu" data-id="...">`.
+- **Yang sempat salah:** versi awal punya newline + spasi **sebelum `<li`** dan **sesudah
+  `</li>`**. Spasi/baris kosong itu dihitung browser sebagai **text node**, sehingga
+  `#daftar-produk.childNodes.length` lebih dari 4 dan tes `[tanpa koma nyasar]` gagal.
+- **`childNodes` vs `children`:**
+  - `childNodes` = semua node anak, termasuk **text node** (spasi/baris baru).
+  - `children` = hanya node elemen HTML.
+
+  ```js
+  const ul = document.createElement('ul');
+  ul.innerHTML = '\n  <li>A</li>\n  <li>B</li>\n';
+
+  console.log(ul.children.length);   // 2   (dua <li>)
+  console.log(ul.childNodes.length); // 5   (text, li, text, li, text)
+  ```
+
+- **Perbaikan:** backtick pembuka langsung sebelum `<li` dan backtick penutup langsung setelah
+  `</li>`. Spasi di dalam `<li>...</li>` tidak masalah karena hanya jadi text node di dalam
+  `<li>`, bukan di dalam `<ul>`.
+- **Cara lain:** tulis kartu satu baris.
+
+  ```js
+  function buatKartuProduk(produk) {
+    return `<li class="kartu" data-id="${produk.id}"><strong>${produk.nama}</strong><span>Rp${produk.harga}</span><em>Stok: ${produk.stok}</em></li>`;
+  }
+  ```
+
+### 11.2 `renderDaftarProduk(daftar)` — kenapa `map` + `join` dulu baru `innerHTML`
+
+```js
+const daftarProdukList = document.querySelector("#daftar-produk");
+
+function renderDaftarProduk(daftar) {
+  daftarProdukList.innerHTML = daftar.map(buatKartuProduk).join("");
+}
+```
+
+- **Alur:** `daftar.map(buatKartuProduk)` mengubah tiap object produk menjadi string kartu HTML
+  -> hasilnya array string -> `.join("")` menggabung array itu menjadi **satu string HTML**
+  tanpa pemisah -> `innerHTML` memasang HTML itu ke `<ul id="daftar-produk">`.
+- **Kenapa `innerHTML` perlu `map` dulu?** `innerHTML` hanya menerima **satu string HTML** dan
+  tidak bisa meloop array object. Tanpa `map`, array object diubah JS menjadi
+  `[object Object],[object Object]`.
+- **Kenapa perlu `.join("")`?** Kalau array string langsung dipaksa menjadi string, JS memberi
+  **koma** di antara elemen: `<li>..</li>,<li>..</li>`. `.join("")` menggabung tanpa pemisah.
+- **Kenapa `buatKartuProduk` dipanggil tanpa `()`?** Yang dikirim ke `map` adalah **referensi
+  fungsinya**, lalu `map` sendiri yang memanggilnya untuk tiap elemen dengan argumen
+  `(elemen, index, array)`. `buatKartuProduk` hanya memakai argumen pertama (`produk`). Kalau
+  ditulis `buatKartuProduk()`, fungsi langsung jalan tanpa produk dan hasilnya yang masuk ke
+  `map`.
+- **Catatan struktur:** di kode akhir, `daftarProdukList` dideklarasikan global di baris 38.
+  Ini jalan karena `<script>` ada di akhir `<body>`, tetapi function jadi bergantung variabel
+  global. Lebih rapi kalau `querySelector` dilakukan di dalam function.
+- **Cara lain:** ambil elemen di dalam function + gabung string pakai loop.
+
+  ```js
+  function renderDaftarProduk(daftar) {
+    const wadah = document.querySelector("#daftar-produk");
+    let html = "";
+
+    for (const produk of daftar) {
+      html += buatKartuProduk(produk);
+    }
+
+    wadah.innerHTML = html;
+  }
+  ```
+
+  Alternatif lain: `createElement("li")` + `append` untuk tiap produk (lebih eksplisit, lebih
+  aman untuk teks dari input user).
+
+### 11.3 `renderRingkasan(daftar)` — loop + `filter`, bukan `map`
+
+```js
+function renderRingkasan(daftar) {
+  const ringkasan = document.querySelector("#ringkasan");
+  let totalStok = 0;
+
+  for (const produk of daftar) {
+    totalStok += produk.stok;
+  }
+
+  const stokHabis = daftar.filter((p) => p.stok === 0);
+
+  ringkasan.textContent = `Total produk: ${daftar.length} | Total stok: ${totalStok} | Stok habis: ${stokHabis.length}`;
+}
+```
+
+- **Alur:** loop `for...of` menjumlahkan semua `stok` -> `filter` menyaring produk yang
+  `stok === 0` -> `.length` menghitung hasil saringan -> `textContent` menulis ringkasan
+  (teks biasa, bukan HTML).
+- **Kenapa `map` salah di sini?** `map` mempertahankan semua elemen dan mengubah bentuknya.
+  `daftar.map((p) => p.stok === 0)` menghasilkan `[false, true, false, false]` (panjang 4),
+  jadi `.length`-nya 4 = jumlah semua produk. `filter` hanya menyisakan yang lolos ->
+  `[produk Keyboard]` -> `.length` = 1. Untuk `[]`, `filter` menghasilkan `[]` -> 0.
+- **Catatan tampilan `0 | 0 | 0` di halaman:** tes memanggil `renderRingkasan(daftarProduk)`
+  lalu `renderRingkasan([])` paling akhir, jadi teks di `#ringkasan` tertimpa hasil array
+  kosong. Itu normal dan justru bukti kasus array kosong benar.
+- **Cara lain:** `reduce` untuk total stok.
+
+  ```js
+  function renderRingkasan(daftar) {
+    const totalStok = daftar.reduce((total, p) => total + p.stok, 0);
+    const stokHabis = daftar.filter((p) => p.stok === 0).length;
+
+    document.querySelector("#ringkasan").textContent =
+      `Total produk: ${daftar.length} | Total stok: ${totalStok} | Stok habis: ${stokHabis}`;
+  }
+  ```
+
+### 11.4 `tandaiStokHabis(daftar)` — data object vs elemen DOM
+
+```js
+function tandaiStokHabis(daftar) {
+  daftar.forEach((d) => {
+    if (d.stok === 0) {
+      const kartu = document.querySelector(
+        `#daftar-produk li[data-id="${d.id}"]`,
+      );
+      kartu.classList.add("habis");
+    }
+  });
+}
+```
+
+- **Alur:** `forEach` membaca tiap data produk -> kalau `stok === 0`, cari kartu `<li>` yang
+  sesuai `data-id` produk di dalam `#daftar-produk` -> tambah class `habis` ke elemen itu.
+- **Kesalahan awal 1:** `d.dataset.id.classList.add("habis")` -> `d` adalah object data, bukan
+  elemen HTML; object data tidak punya `dataset` maupun `classList`. Error:
+  `Cannot read properties of undefined (reading 'id')`.
+- **Kesalahan awal 2:** `document.querySelector(".kartu")` -> selalu mengambil **kartu pertama**
+  (Mouse Wireless, `data-id="1"`), jadi yang ditandai kartu yang salah.
+- **Selektor `#daftar-produk li[data-id="${d.id}"]`:**
+  - `#daftar-produk` = elemen ber-id `daftar-produk`;
+  - `li` = tag `<li>` (menulis tag langsung di selektor memang boleh);
+  - `[data-id="2"]` = **attribute selector** CSS: elemen yang atribut `data-id`-nya bernilai `2`.
+- **`dataset`:** properti JS di elemen HTML untuk membaca/menulis atribut `data-*`.
+  `kartu.dataset.id` setara dengan `kartu.getAttribute("data-id")`. Di `querySelector` yang
+  dipakai adalah selektor atribut CSS `[data-id="..."]`, bukan `dataset`.
+- **Cara lain:** ambil semua kartu sekaligus lalu cocokkan lewat `dataset.id`.
+
+  ```js
+  function tandaiStokHabis(daftar) {
+    const semuaKartu = document.querySelectorAll("#daftar-produk li.kartu");
+
+    semuaKartu.forEach((kartu) => {
+      const produk = daftar.find((d) => d.id === Number(kartu.dataset.id));
+      if (produk && produk.stok === 0) {
+        kartu.classList.add("habis");
+      }
+    });
+  }
+  ```
+
+  Perhatikan `Number(kartu.dataset.id)` karena `dataset.id` selalu berupa string (`"2"`),
+  sedangkan `d.id` berupa number (`2`).
+
+### 11.5 `renderPencarian(daftar, kataKunci)` — filter "mengandung" lalu render ulang
+
+```js
+function renderPencarian(daftar, kataKunci) {
+  const validasi = daftar.filter((produk) =>
+    produk.nama.toLowerCase().includes(kataKunci.toLowerCase()),
+  );
+  daftarProdukList.innerHTML = validasi.map(buatKartuProduk).join("");
+}
+```
+
+- **Alur:** `filter` memilih produk yang nama (lowercase) **mengandung** kata kunci
+  (lowercase) -> array hasil filter di-render ulang dengan `map(buatKartuProduk).join("")` ->
+  `innerHTML` mengganti isi `#daftar-produk` dengan hasil pencarian.
+- **Kenapa `.includes()` bukan `===`?** Tugas minta "mengandung", bukan "sama persis".
+  Contoh `'a'` harus cocok dengan `"keyboard mekanik"` dan `"laptop stand"`; dengan `===`
+  tidak ada nama yang sama persis dengan `'a'`.
+- **Kenapa `toLowerCase()` di dua sisi?** Supaya `'MONITOR'` cocok dengan `"Monitor 24 Inch"`.
+- **Kenapa data asli tidak berubah?** `filter` membuat array baru; yang diubah hanya DOM
+  `#daftar-produk`.
+- **Saran nama:** `validasi` lebih jelas diganti `hasilFilter` / `produkCocok` karena isinya
+  array produk, bukan hasil true/false.
+- **Cara lain:** pakai ulang function render yang sudah ada.
+
+  ```js
+  function renderPencarian(daftar, kataKunci) {
+    const cari = kataKunci.toLowerCase();
+    const hasilFilter = daftar.filter((produk) =>
+      produk.nama.toLowerCase().includes(cari),
+    );
+    renderDaftarProduk(hasilFilter);
+  }
+  ```
+
+  Alternatif pengganti `.includes(...)`: `.indexOf(...) !== -1`, hasilnya sama.
+
+### 11.6 Ringkasan alternatif per tugas
+
+| Tugas | Pendekatan sekarang | Alternatif |
+|---|---|---|
+| `buatKartuProduk` | template literal multi-baris | template literal satu baris |
+| `renderDaftarProduk` | `map(buatKartuProduk).join("")` + `innerHTML` | loop `+=` string; `createElement` + `append` |
+| `renderRingkasan` | `for...of` akumulator + `filter().length` | `reduce` untuk total stok; `reduce` untuk hitung stok habis |
+| `tandaiStokHabis` | `querySelector` per produk + `data-id` | `querySelectorAll` + `dataset.id` + `find` produk |
+| `renderPencarian` | `filter` + `includes` + `map/join` | panggil ulang `renderDaftarProduk(hasilFilter)`; `indexOf !== -1` |

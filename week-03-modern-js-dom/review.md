@@ -76,3 +76,22 @@ Setelah selesai, minta mentor: "Cek tantangan Week 03 gw".
 
 Setelah semua "Sudah paham" terisi Y dan mentor sudah menguji pemahamanmu, baru centang Week 03
 di `README.md`.
+
+## 6. Day 7 — Tes Pemahaman (belum dijawab)
+
+Materi, alur logic, koreksi, dan alternatif Day 7 ada di
+[lessons/day-07-template-dom.md](lessons/day-07-template-dom.md) bagian 11.
+
+Jawab 5 pertanyaan ini tanpa buka catatan:
+
+1. Apa beda `childNodes` dan `children`? Kenapa template literal multi-baris di Tugas 1 bisa
+   membuat tes Tugas 2 gagal?
+2. Kenapa `daftar.map(buatKartuProduk).join("")` perlu `map` dan `join` sebelum masuk
+   `innerHTML`? Kenapa `buatKartuProduk` dipanggil tanpa `()`?
+3. Di `tandaiStokHabis`, kenapa `d.classList.add("habis")` tidak bisa dipakai, dan kenapa
+   `querySelector(".kartu")` menghasilkan kartu yang salah?
+4. Kenapa `renderRingkasan` memakai `filter` untuk stok habis, bukan `map`?
+5. Kenapa `renderPencarian` memakai `.includes()` dan `toLowerCase()` di kedua sisi?
+
+Status Day 7: latihan wajib 12/12 dan bonus 5/5 lulus. Checklist `review.md` bagian 1 dan
+`README.md` belum dicentang sampai 5 pertanyaan di atas dijawab dengan benar.
